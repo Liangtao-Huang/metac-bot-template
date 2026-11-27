@@ -1,3 +1,4 @@
+import os
 import argparse
 import asyncio
 import logging
@@ -683,6 +684,21 @@ class FallTemplateBot2026(ForecastBot):
         )
 
 
+
+
+RELAY_BASE_URL = "https://cliproxy-us.mkt-science.com"
+RELAY_FORMAT = "anthropic"   # 中转站是 OpenAI 兼容格式就改成 "openai"
+
+def relay(model_name, **kw):
+    key = os.getenv("ANTHROPIC_API_KEY")
+    if RELAY_FORMAT == "openai":
+        return GeneralLlm(model=f"openai/{model_name}", api_base=RELAY_BASE_URL + "/v1", api_key=key, **kw)
+    return GeneralLlm(model=f"anthropic/{model_name}", api_base=RELAY_BASE_URL, api_key=key, **kw)
+
+
+
+
+    
 if __name__ == "__main__":
     logging.basicConfig(
         level=logging.INFO,
@@ -710,22 +726,16 @@ if __name__ == "__main__":
     template_bot = FallTemplateBot2026(
         research_reports_per_question=1,
         predictions_per_research_report=5,
-        use_research_summary_to_forecast=False,
         publish_reports_to_metaculus=publish_to_metaculus,
         folder_to_save_reports_to=None,
         skip_previously_forecasted_questions=True,
         extra_metadata_in_explanation=True,
-        # llms={
-        #     "default": GeneralLlm(
-        #         model="openrouter/openai/gpt-4o",
-        #         temperature=0.3,
-        #         timeout=40,
-        #         allowed_tries=2,
-        #     ),
-        #     "summarizer": "openai/gpt-4o-mini",
-        #     "researcher": "asknews/news-summaries",
-        #     "parser": "openai/gpt-4o-mini",
-        # },
+        llms={
+            "default":    relay("claude-opus-5-5",  temperature=0.3, max_tokens=8000, timeout=180, allowed_tries=2),
+            "summarizer": relay("claude-haiku-5-5", max_tokens=4000),
+            "parser":     relay("claude-haiku-5-5", max_tokens=4000),
+            "researcher": relay("claude-sonnet-5-5", max_tokens=6000),
+        },
     )
 
     # Per-mode tournament URL shown in the summary banner footer. These
