@@ -734,7 +734,7 @@ if __name__ == "__main__":
             "default":    relay("claude-opus-5-5",  temperature=0.3, max_tokens=8000, timeout=180, allowed_tries=2),
             "summarizer": relay("claude-haiku-5-5", max_tokens=4000),
             "parser":     relay("claude-haiku-5-5", max_tokens=4000),
-            "researcher": relay("claude-sonnet-5-5", max_tokens=6000),
+            "researcher": relay("claude-sonnet-5-5", max_tokens=6000,web_search_options={"search_context_size": "medium"}),
         },
     )
 
