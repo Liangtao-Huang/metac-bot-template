@@ -686,7 +686,7 @@ class FallTemplateBot2026(ForecastBot):
 
 
 
-RELAY_BASE_URL = "https://newapi-bandwagon.mkt-science.com/v1"
+RELAY_BASE_URL = "https://newapi-bandwagon.mkt-science.com"
 RELAY_FORMAT = "anthropic"   # 中转站是 OpenAI 兼容格式就改成 "openai"
 
 def relay(model_name, **kw):
